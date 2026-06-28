@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub OmniScan - Repository Analysis Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fab fa-github text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">GitHub OmniScan</h1>
+                        <p class="text-purple-100 text-sm">Advanced Repository Analysis Tool</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showDocs()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-book mr-2"></i>Docs
+                    </button>
+                    <button onclick="showAbout()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-info-circle mr-2"></i>About
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Analysis Form -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">
+                    <i class="fas fa-search text-purple-600 mr-2"></i>
+                    Analyze Repository
+                </h2>
+                
+                <form id="analysisForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            GitHub Repository URL
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="url" 
+                                id="repoUrl" 
+                                placeholder="https://github.com/owner/repo"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                required
+                            >
+                            <i class="fab fa-github absolute right-3 top-3.5 text-gray-400"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Analysis Modules
+                        </label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="modulesContainer">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="modules" value="metadata" checked class="w-4 h-4 text-purple-600">
+                                <span class="text-sm">📊 Metadata</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="modules" value="security" checked class="w-4 h-4 text-purple-600">
+                                <span class="text-sm">🔒 Security</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="modules" value="activity" checked class="w-4 h-4 text-purple-600">
+                                <span class="text-sm">📈 Activity</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="modules" value="community" class="w-4 h-4 text-purple-600">
+                                <span class="text-sm">👥 Community</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="modules" value="quality" class="w-4 h-4 text-purple-600">
+                                <span class="text-sm">✨ Quality</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="modules" value="dependencies" class="w-4 h-4 text-purple-600">
+                                <span class="text-sm">📦 Dependencies</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <button 
+                            type="submit" 
+                            id="analyzeBtn"
+                            class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition flex items-center"
+                        >
+                            <i class="fas fa-play mr-2"></i>
+                            Start Analysis
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="resetForm()"
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium transition"
+                        >
+                            <i class="fas fa-redo mr-2"></i>
+                            Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="progressSection" class="mb-8 hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                    <i class="fas fa-cog fa-spin text-purple-600 mr-2"></i>
+                    Analyzing Repository...
+                </h3>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm text-gray-600 mb-2">
+                        <span id="progressText">Initializing...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="progressBar" class="bg-purple-600 h-3 rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-600" id="jobId">-</div>
+                        <div class="text-gray-600">Job ID</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="status">pending</div>
+                        <div class="text-gray-600">Status</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600" id="elapsed">0s</div>
+                        <div class="text-gray-600">Elapsed Time</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold mb-6 text-gray-800">
+                    <i class="fas fa-chart-line text-purple-600 mr-2"></i>
+                    Analysis Results
+                </h3>
+                
+                <div id="resultsContent" class="space-y-6">
+                    <!-- Results will be populated here -->
+                </div>
+                
+                <div class="mt-6 flex space-x-4">
+                    <button onclick="exportResults()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-download mr-2"></i>Export JSON
+                    </button>
+                    <button onclick="shareResults()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-share mr-2"></i>Share
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Analyses -->
+        <section class="mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                    <i class="fas fa-history text-purple-600 mr-2"></i>
+                    Recent Analyses
+                </h3>
+                <div id="recentAnalyses" class="space-y-3">
+                    <p class="text-gray-500 text-center py-4">No recent analyses</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">
+                © 2024 GitHub OmniScan. Built with ❤️ using FastAPI & Tailwind CSS.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="docsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6">
+            <h3 class="text-xl font-bold mb-4">Documentation</h3>
+            <div class="prose max-w-none">
+                <h4>How to Use</h4>
+                <ol>
+                    <li>Enter a GitHub repository URL</li>
+                    <li>Select the analysis modules you want to run</li>
+                    <li>Click "Start Analysis" to begin</li>
+                    <li>Monitor progress and view results</li>
+                </ol>
+                
+                <h4>Analysis Modules</h4>
+                <ul>
+                    <li><strong>Metadata:</strong> Basic repository information, stars, forks, etc.</li>
+                    <li><strong>Security:</strong> Scan for secrets and security vulnerabilities</li>
+                    <li><strong>Activity:</strong> Analyze commit patterns and contributor activity</li>
+                    <li><strong>Community:</strong> Community health and engagement metrics</li>
+                    <li><strong>Quality:</strong> Code quality and maintainability analysis</li>
+                    <li><strong>Dependencies:</strong> Dependency analysis and security checks</li>
+                </ul>
+            </div>
+            <button onclick="closeModal('docsModal')" class="mt-4 bg-purple-600 text-white px-4 py-2 rounded-lg">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-6">
+            <h3 class="text-xl font-bold mb-4">About GitHub OmniScan</h3>
+            <p class="text-gray-600 mb-4">
+                GitHub OmniScan is a comprehensive repository analysis tool that provides deep insights into GitHub repositories. It analyzes code quality, security vulnerabilities, community health, and development activity.
+            </p>
+            <div class="space-y-2 text-sm text-gray-600">
+                <p><strong>Version:</strong> 1.0.0</p>
+                <p><strong>Backend:</strong> FastAPI, Python</p>
+                <p><strong>Frontend:</strong> HTML, Tailwind CSS, JavaScript</p>
+                <p><strong>Features:</strong> Real-time analysis, security scanning, community metrics</p>
+            </div>
+            <button onclick="closeModal('aboutModal')" class="mt-4 bg-purple-600 text-white px-4 py-2 rounded-lg">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
