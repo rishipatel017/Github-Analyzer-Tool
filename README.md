@@ -329,4 +329,4 @@ If you encounter any issues or have questions:
 
 ---
 
-**Built with ❤️ by the GitHub OmniScan team**
+**Built with ❤️ by the GitHub OmniScan (Rishi Patel)**
